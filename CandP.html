@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C&P Registration/Login</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #e61010;
+            font-family: Arial, sans-serif;
+            position: relative;
+            height: 100vh;
+        }
+
+        .container {
+            width: 300px;
+            padding: 40px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #cc91af;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.5);
+            border-radius: 10px;
+        }
+
+        .container input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .button:hover {
+            background-color: #0056b3;
+        }
+
+        .upload-section {
+            margin-top: 20px;
+        }
+
+        .file-list {
+            margin-top: 20px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .delete-button {
+            background-color: red;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .delete-button:hover {
+            background-color: darkred;
+        }
+        
+        .download-button {
+          background-color:#28a745; /* Green for download */
+          color:white; /* White text color */
+          border:none; 
+          border-radius:5px; 
+          padding:5px; 
+          cursor:pointer; 
+      }
+      
+      .download-button:hover {
+          background-color:#218838; /* Darker green on hover */
+      }
+      
+      .share-button {
+          background-color:#17a2b8; /* Cyan for share */
+          color:white; /* White text color */
+          border:none; 
+          border-radius:5px; 
+          padding:5px; 
+          cursor:pointer; 
+      }
+      
+      .share-button:hover {
+          background-color:#138496; /* Darker cyan on hover */
+      }
+    </style>
+</head>
+<body>
+
+<div class="container" id="authContainer">
+    <h1><b>C&P</b></h1>
+    <form id="authForm">
+        <input type="text" id="secretKey" placeholder="Enter Secret Key" required>
+        <button type="submit" class="button">Register/Login</button>
+    </form>
+</div>
+
+<div class="container" id="uploadContainer" style="display:none;">
+    <h1>Upload Files</h1>
+    <input type="file" id="fileInput" multiple accept=".jpg,.jpeg,.png,.mp4,.txt,.pdf">
+    <button class="button" onclick="uploadFiles()">Upload</button>
+
+    <div class="upload-section">
+        <h3>Uploaded Files:</h3>
+        <div id="fileList" class="file-list"></div>
+    </div>
+</div>
+
+<script>
+    const files = [];
+
+    document.getElementById('authForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        const secretKey = document.getElementById('secretKey').value;
+
+        // Simple registration/login logic
+        if (secretKey) {
+            alert("Successfully logged in/registered!");
+            
+            // Hide the auth container and show the upload container
+            document.getElementById('authContainer').style.display = 'none';
+            
+            // Show upload container
+            document.getElementById('uploadContainer').style.display = 'block';
+            
+            // Load existing files (if any)
+            loadFiles();
+        }
+    });
+
+    function uploadFiles() {
+        const fileInput = document.getElementById('fileInput');
+        
+        for (let i = 0; i < fileInput.files.length; i++) {
+            const file = fileInput.files[i];
+            
+            // Add file to the array
+			files.push(file);
+			
+			// Display the uploaded file
+			displayFile(file);
+		}
+		
+		// Clear the input
+		fileInput.value = '';
+	}
+
+	function displayFile(file) {
+		const fileList = document.getElementById('fileList');
+		
+		const fileItem = document.createElement('div');
+		fileItem.className = 'file-item';
+		
+		const fileName = document.createElement('span');
+		fileName.textContent = file.name;
+
+		const downloadButton = document.createElement('button');
+		downloadButton.className = 'download-button';
+		downloadButton.textContent = 'Download';
+		
+		downloadButton.onclick = function() {
+			const url = URL.createObjectURL(file);
+			const a = document.createElement('a');
+			a.href = url;
+			a.download = file.name; // Set the filename for download
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a); // Remove the link after clicking
+		};
+
+		const shareButton = document.createElement('button');
+		shareButton.className = 'share-button';
+		shareButton.textContent = 'Share';
+		
+		shareButton.onclick = function() {
+			navigator.clipboard.writeText(file.name).then(() => {
+				alert(`File name "${file.name}" copied to clipboard!`);
+			}).catch(err => {
+				console.error('Failed to copy text:', err);
+			});
+		};
+
+		const deleteButton = document.createElement('button');
+		deleteButton.className = 'delete-button';
+		deleteButton.textContent = 'Delete';
+		
+		deleteButton.onclick = function() {
+			deleteFile(file);
+		};
+
+		fileItem.appendChild(fileName);
+		fileItem.appendChild(downloadButton);
+		fileItem.appendChild(shareButton);
+		fileItem.appendChild(deleteButton);
+		
+		fileList.appendChild(fileItem);
+	}
+
+	function deleteFile(fileToDelete) {
+	    const index = files.indexOf(fileToDelete);
+	    
+	    if (index > -1) {
+	        files.splice(index, 1); // Remove the file from the array
+	        loadFiles(); // Refresh the displayed list
+	    }
+	}
+
+	function loadFiles() {
+	    const fileList = document.getElementById('fileList');
+	    
+	    // Clear existing list
+	    fileList.innerHTML = '';
+	    
+	    // Display all files
+	    files.forEach(file => displayFile(file));
+	}
+</script>
+
+</body>
+</html>
